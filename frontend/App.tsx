@@ -7,24 +7,30 @@
 
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
 import Home from './src/screens/Home';
 import MemeEditor from './src/screens/MemeEditor';
 import VoiceMeme from './src/screens/VoiceMeme';
 import ContextReader from './src/screens/ContextReader';
 
-const Stack = createNativeStackNavigator();
+const Tab = createBottomTabNavigator();
 
 function App() {
   return (
     <NavigationContainer>
-      <Stack.Navigator initialRouteName="Home">
-        <Stack.Screen name="Home" component={Home} options={{ title: 'Accueil' }} />
-        <Stack.Screen name="MemeEditor" component={MemeEditor} options={{ title: 'Générateur Image' }} />
-        <Stack.Screen name="VoiceMeme" component={VoiceMeme} options={{ title: 'Générateur Audio' }} />
-        <Stack.Screen name="ContextReader" component={ContextReader} options={{ title: 'Context Reader' }} />
-      </Stack.Navigator>
+      <Tab.Navigator
+        screenOptions={{
+          tabBarActiveTintColor: '#6200ee',
+          headerStyle: { backgroundColor: '#6200ee' },
+          headerTintColor: '#fff',
+        }}
+      >
+        <Tab.Screen name="Home" component={Home} options={{ title: 'Accueil', tabBarLabel: '🏠 Home' }} />
+        <Tab.Screen name="MemeEditor" component={MemeEditor} options={{ title: 'Image', tabBarLabel: '🖼️ Image' }} />
+        <Tab.Screen name="VoiceMeme" component={VoiceMeme} options={{ title: 'Vocal', tabBarLabel: '🎤 Voice' }} />
+        <Tab.Screen name="ContextReader" component={ContextReader} options={{ title: 'Texte', tabBarLabel: '💬 Texte' }} />
+      </Tab.Navigator>
     </NavigationContainer>
   );
 }
