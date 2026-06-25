@@ -6,25 +6,21 @@ const path = require('path');
 const fs = require('fs');
 const Groq = require("groq-sdk");
 
-// 1. Initialisation de l'IA Groq
+// 1. Initialisation
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
-
-// 2. Initialisation du serveur Express
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// 3. Middlewares
+// 2. Middlewares
 app.use(cors());
 app.use(express.json());
 app.use('/uploads', express.static('uploads'));
 
-// 4. Configuration de Multer (Stockage des images localement)
+// 3. Configuration Multer (Stockage des fichiers)
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
     const dir = 'uploads/';
-    if (!fs.existsSync(dir)) {
-        fs.mkdirSync(dir);
-    }
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir);
     cb(null, dir);
   },
   filename: (req, file, cb) => {
@@ -33,79 +29,105 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage: storage });
 
-// 5. Route principale : Réception d'image + Analyse IA Groq
+// --- ROUTE 1 : GÉNÉRATEUR PAR IMAGE ---
 app.post('/upload-image', upload.single('meme_image'), async (req, res) => {
-  if (!req.file) {
-    return res.status(400).send('Aucun fichier reçu.');
-  }
-
+  if (!req.file) return res.status(400).send('Aucun fichier reçu.');
   try {
-    console.log("Image reçue :", req.file.filename);
-    
-    // Chemin de l'image enregistrée
-    const imagePath = req.file.path;
-    // Conversion de l'image en Base64 pour l'envoyer à l'IA
-    const imageBase64 = fs.readFileSync(imagePath).toString('base64');
-
-    console.log("Appel à Groq (Llama 3 Vision)...");
-
-    const chatCompletion = await groq.chat.completions.create({
-  "messages": [
-    {
-      "role": "user",
-      "content": [
+    const imageBase64 = fs.readFileSync(req.file.path).toString('base64');
+    const completion = await groq.chat.completions.create({
+      messages: [
         {
-          "type": "text",
-          "text": "Analyse cette image et génère une légende de meme très courte (moins de 10 mots) et drôle en français. Sois sarcastique ou ironique. Réponds UNIQUEMENT avec la légende."
-        },
-        {
-          "type": "image_url",
-          "image_url": {
-            "url": `data:image/jpeg;base64,${imageBase64}`,
-          }
+          role: "user",
+          content: [
+            { type: "text", text: "Génère une légende de meme courte et drôle en français pour cette image. Réponds uniquement avec la légende." },
+            { type: "image_url", image_url: { url: `data:image/jpeg;base64,${imageBase64}` } }
+          ]
         }
-      ]
-    }
-  ],
-  "model": "meta-llama/llama-4-scout-17b-16e-instruct", // LE NOUVEAU NOM ICI
-  "temperature": 0.7,
-});
-
-    const aiMessage = chatCompletion.choices[0].message.content;
-    console.log("Légende générée :", aiMessage);
-
-    // Réponse au frontend
-    res.json({
-      message: "Analyse réussie",
-      ai_suggestion: aiMessage.toUpperCase(), // On met en majuscules pour le style meme
-      filename: req.file.filename
+      ],
+      model: "meta-llama/llama-4-scout-17b-16e-instruct",
     });
-
+    res.json({ ai_suggestion: completion.choices[0].message.content.toUpperCase() });
   } catch (error) {
-    console.error("Erreur lors de l'analyse Groq:", error);
-    res.status(500).json({ 
-        error: "L'IA n'a pas pu traiter l'image.",
-        details: error.message 
-    });
+    console.error("Erreur Image:", error.message);
+    res.status(500).json({ error: "Erreur IA Image" });
   }
 });
 
-// 6. Test de santé du serveur
-app.get('/status', (req, res) => {
-    res.json({ status: "En ligne", engine: "Groq Llama 3" });
-});
+// --- ROUTE 2 : VOICE-TO-MEME (AUDIO) ---
+app.post('/voice-to-meme', upload.single('meme_audio'), async (req, res) => {
+  if (!req.file) return res.status(400).send('Aucun fichier audio reçu.');
 
-// Route pour lister les modèles disponibles (Diagnostic Master)
-app.get('/list-models', async (req, res) => {
   try {
-    const models = await groq.models.list();
-    res.json(models);
+    console.log("Audio reçu :", req.file.filename);
+    const audioPath = req.file.path;
+
+    // 1. Transcription (Audio -> Texte)
+    console.log("Transcription avec Whisper...");
+    const transcription = await groq.audio.transcriptions.create({
+      file: fs.createReadStream(audioPath),
+      model: "whisper-large-v3",
+      language: "fr",
+    });
+
+    const userText = transcription.text;
+    console.log("L'utilisateur a dit :", userText);
+
+    // 2. Génération du Meme (Texte -> Blague)
+    const chatCompletion = await groq.chat.completions.create({
+      messages: [
+        {
+          role: "user",
+          content: `Transforme cette phrase en un meme très court et drôle en français : "${userText}". Réponds uniquement avec le texte du meme.`
+        }
+      ],
+      model: "llama-3.1-8b-instant",
+    });
+
+    const aiMeme = chatCompletion.choices[0].message.content;
+    console.log("Meme généré :", aiMeme);
+
+    res.json({
+      transcription: userText,
+      ai_suggestion: aiMeme.toUpperCase()
+    });
+
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    console.error("ERREUR DÉTAILLÉE VOICE-TO-MEME :");
+    console.error(error.message);
+    res.status(500).json({ error: "Lupus technique avec l'audio." });
   }
 });
 
-// 7. Démarrage
+// Route 3 : Analyse de Contexte (Texte)
+app.post('/context-reader', async (req, res) => {
+  const { context_text } = req.body;
+  if (!context_text) return res.status(400).send('Aucun texte reçu.');
+
+  try {
+    const chatCompletion = await groq.chat.completions.create({
+      messages: [
+        {
+          role: "user",
+          content: `Voici une discussion ou un texte : "${context_text}". Analyse le ton et génère un texte de meme ou une réponse ironique très courte pour réagir à cela. Réponds uniquement avec le texte.`
+        }
+      ],
+      model: "llama-3.1-8b-instant",
+    });
+
+    res.json({
+      ai_suggestion: chatCompletion.choices[0].message.content.toUpperCase()
+    });
+
+  } catch (error) {
+    res.status(500).json({ error: "Erreur analyse texte" });
+  }
+});
+
+// --- ROUTE 3 : STATUT ET MODÈLES ---
+app.get('/status', (req, res) => {
+  res.json({ status: "En ligne", engine: "Groq Multimodal" });
+});
+
 app.listen(PORT, () => {
   console.log(`🚀 Serveur Master prêt sur http://localhost:${PORT}`);
 });
