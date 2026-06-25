@@ -13,6 +13,7 @@ import Home from './src/screens/Home';
 import MemeEditor from './src/screens/MemeEditor';
 import VoiceMeme from './src/screens/VoiceMeme';
 import ContextReader from './src/screens/ContextReader';
+import VoiceImage from './src/screens/VoiceImage';
 
 const Tab = createBottomTabNavigator();
 
@@ -30,6 +31,11 @@ function App() {
         <Tab.Screen name="MemeEditor" component={MemeEditor} options={{ title: 'Image', tabBarLabel: '🖼️ Image' }} />
         <Tab.Screen name="VoiceMeme" component={VoiceMeme} options={{ title: 'Vocal', tabBarLabel: '🎤 Voice' }} />
         <Tab.Screen name="ContextReader" component={ContextReader} options={{ title: 'Texte', tabBarLabel: '💬 Texte' }} />
+        <Tab.Screen 
+  name="VoiceImage" 
+  component={VoiceImage} 
+  options={{ title: 'IA Draw', tabBarLabel: '🎨 Dessin' }} 
+/>
       </Tab.Navigator>
     </NavigationContainer>
   );

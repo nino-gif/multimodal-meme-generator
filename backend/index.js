@@ -123,6 +123,39 @@ app.post('/context-reader', async (req, res) => {
   }
 });
 
+// --- ROUTE BONUS : VOICE-TO-IMAGE ---
+app.post('/voice-to-image', upload.single('meme_audio'), async (req, res) => {
+  if (!req.file) return res.status(400).send('Aucun audio reçu.');
+
+  try {
+    const audioPath = req.file.path;
+
+    // 1. Transcription (Whisper)
+    const transcription = await groq.audio.transcriptions.create({
+      file: fs.createReadStream(audioPath),
+      model: "whisper-large-v3",
+      language: "fr",
+    });
+
+    const promptText = transcription.text;
+    console.log("L'utilisateur veut générer :", promptText);
+
+    // 2. Génération de l'URL de l'image (Pollinations)
+    // On ajoute des mots clés pour que ce soit un style "Meme" ou "Dessin"
+    const finalPrompt = encodeURIComponent(promptText + " style digital art humoristique");
+    const imageUrl = `https://pollinations.ai/p/${finalPrompt}?width=1024&height=1024&seed=${Math.floor(Math.random() * 1000)}`;
+
+    res.json({
+      transcription: promptText,
+      image_url: imageUrl
+    });
+
+  } catch (error) {
+    console.error("Erreur Bonus:", error.message);
+    res.status(500).json({ error: "Erreur lors de la génération d'image" });
+  }
+});
+
 // --- ROUTE 3 : STATUT ET MODÈLES ---
 app.get('/status', (req, res) => {
   res.json({ status: "En ligne", engine: "Groq Multimodal" });
