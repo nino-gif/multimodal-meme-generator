@@ -1,6 +1,6 @@
-# 🤖 Générateur de Memes Multimodal (IA)
+#  Générateur de Memes Multimodal (IA)
 
-## 📋 Présentation du Projet
+##  Présentation du Projet
 
 L'objectif est de concevoir une application innovante capable de générer du contenu humoristique (memes) en utilisant plusieurs modalités d'entrée : **l'Image, la Voix et le Texte**.
 
@@ -8,7 +8,7 @@ L'application s'appuie sur des modèles d'Intelligence Artificielle de pointe vi
 
 ---
 
-## 🚀 Fonctionnalités Clés
+##  Fonctionnalités Clés
 - **🖼️ Status Remixer (Image)** : Analyse une photo via vision artificielle et génère une légende de meme superposée.
 - **🎤 Voice-to-Meme (Audio)** : Transcrit la voix de l'utilisateur (Speech-to-Text) et transforme le discours en blague.
 - **💬 Context Reader (Texte)** : Analyse une discussion textuelle pour suggérer une réponse ironique.
@@ -16,7 +16,7 @@ L'application s'appuie sur des modèles d'Intelligence Artificielle de pointe vi
 
 ---
 
-## 🛠️ Stack Technique
+##  Stack Technique
 - **Frontend Mobile** : React Native CLI (Architecture Native Android).
 - **Backend API** : Node.js & Express.js.
 - **IA Multimodale** : 
@@ -28,7 +28,7 @@ L'application s'appuie sur des modèles d'Intelligence Artificielle de pointe vi
 
 ---
 
-## ⚙️ Installation et Configuration
+##  Installation et Configuration
 
 ### 1. Prérequis
 - Node.js (v18+)

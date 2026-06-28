@@ -60,8 +60,12 @@ const VoiceImage = () => {
         {loading ? (
           <ActivityIndicator size="large" color="#6200ee" />
         ) : generatedImg ? (
-          <Image source={{ uri: generatedImg }} style={styles.image} />
-        ) : (
+
+<Image 
+    key={generatedImg} // Force le rafraîchissement
+    source={{ uri: generatedImg }} 
+    style={styles.image} 
+  />        ) : (
           <Text style={styles.placeholder}>Parlez pour créer une image...</Text>
         )}
       </View>
@@ -84,7 +88,13 @@ const styles = StyleSheet.create({
   title: { fontSize: 24, fontWeight: 'bold', color: '#6200ee', marginTop: 20 },
   subtitle: { fontSize: 14, color: '#666', marginBottom: 20 },
   displayArea: { width: '100%', height: 300, backgroundColor: '#f0f0f0', borderRadius: 20, justifyContent: 'center', alignItems: 'center', overflow: 'hidden', elevation: 5 },
-  image: { width: '100%', height: '100%', resizeMode: 'cover' },
+image: {
+  width: 300,        // Taille fixe obligatoire
+  height: 300,       // Taille fixe obligatoire
+  borderRadius: 15,
+  backgroundColor: '#e1e1e1', // Un fond gris pour voir si le cadre est là
+  resizeMode: 'contain',
+},
   placeholder: { color: '#bbb', fontStyle: 'italic' },
   transcription: { marginTop: 15, fontSize: 16, fontWeight: 'bold', color: '#333', textAlign: 'center' },
   micButton: { width: 80, height: 80, borderRadius: 40, backgroundColor: '#6200ee', justifyContent: 'center', alignItems: 'center', marginTop: 30, elevation: 10 },

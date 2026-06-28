@@ -130,20 +130,28 @@ app.post('/voice-to-image', upload.single('meme_audio'), async (req, res) => {
   try {
     const audioPath = req.file.path;
 
-    // 1. Transcription (Whisper)
     const transcription = await groq.audio.transcriptions.create({
       file: fs.createReadStream(audioPath),
       model: "whisper-large-v3",
       language: "fr",
     });
 
-    const promptText = transcription.text;
-    console.log("L'utilisateur veut générer :", promptText);
+    // --- LA CORRECTION EST ICI ---
+    // .trim() enlève les espaces au début et à la fin
+    // .replace(/[^\w\s]/gi, '') enlève les points ou caractères bizarres
+    let promptText = transcription.text.trim().replace(/\./g, ''); 
+    
+    console.log("Texte nettoyé :", promptText);
 
-    // 2. Génération de l'URL de l'image (Pollinations)
-    // On ajoute des mots clés pour que ce soit un style "Meme" ou "Dessin"
-    const finalPrompt = encodeURIComponent(promptText + " style digital art humoristique");
-    const imageUrl = `https://pollinations.ai/p/${finalPrompt}?width=1024&height=1024&seed=${Math.floor(Math.random() * 1000)}`;
+    const finalPrompt = encodeURIComponent(promptText);
+    
+    // On change le domaine pour "image.pollinations.ai"
+// On ajoute un "seed" aléatoire pour éviter que le téléphone n'affiche 
+// toujours la même image (problème de cache)
+const seed = Math.floor(Math.random() * 999999);
+const imageUrl = `https://image.pollinations.ai/prompt/${finalPrompt}?width=512&height=512&nologo=true&seed=${seed}`;
+
+console.log("URL Directe :", imageUrl);
 
     res.json({
       transcription: promptText,
@@ -152,7 +160,7 @@ app.post('/voice-to-image', upload.single('meme_audio'), async (req, res) => {
 
   } catch (error) {
     console.error("Erreur Bonus:", error.message);
-    res.status(500).json({ error: "Erreur lors de la génération d'image" });
+    res.status(500).json({ error: "Erreur lors de la génération" });
   }
 });
 

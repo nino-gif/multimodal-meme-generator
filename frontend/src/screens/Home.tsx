@@ -4,7 +4,7 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 const Home = ({ navigation }: any) => {
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Meme AI Master 🤖</Text>
+      <Text style={styles.title}>Générateur de Memes Multimodal (IA) 🤖</Text>
       
       <TouchableOpacity 
         style={styles.menuButton} 
